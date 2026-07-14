@@ -1,14 +1,13 @@
 const nodemailer = require("nodemailer");
 
 const THANKS_URL = "https://schh.info/thanks/";
-const ERROR_URL = "https://schh.info/contact-error";
+const ERROR_URL = "https://schh.info/contact-error/";
 
 function parseFormBody(body) {
   const params = new URLSearchParams(body || "");
   return {
     name: (params.get("name") || "").trim(),
     email: (params.get("email") || "").trim(),
-    subject: (params.get("subject") || "").trim(),
     message: (params.get("message") || "").trim(),
     company: (params.get("company") || "").trim() // honeypot field
   };
@@ -33,14 +32,12 @@ exports.handler = async function (event) {
   if (event.httpMethod !== "POST") {
     return {
       statusCode: 405,
-      headers: {
-        Allow: "POST"
-      },
+      headers: { Allow: "POST" },
       body: "Method Not Allowed"
     };
   }
 
-  const { name, email, subject, message, company } = parseFormBody(event.body);
+  const { name, email, message, company } = parseFormBody(event.body);
 
   // Honeypot: if filled, pretend success but do not send.
   if (company) {
@@ -51,35 +48,32 @@ exports.handler = async function (event) {
     return redirect(ERROR_URL);
   }
 
-  const {
-    ZOHO_SMTP_USER,
-    ZOHO_SMTP_PASS,
-    CONTACT_TO,
-    CONTACT_FROM
-  } = process.env;
+  const { ZEPTO_SMTP_USER, ZEPTO_SMTP_PASS, CONTACT_TO, CONTACT_FROM } = process.env;
 
-  if (!ZOHO_SMTP_USER || !ZOHO_SMTP_PASS || !CONTACT_TO || !CONTACT_FROM) {
-    console.error("Missing required environment variables.");
+  if (!ZEPTO_SMTP_USER || !ZEPTO_SMTP_PASS || !CONTACT_TO || !CONTACT_FROM) {
+    const missing = ["ZEPTO_SMTP_USER", "ZEPTO_SMTP_PASS", "CONTACT_TO", "CONTACT_FROM"]
+      .filter((name) => !process.env[name]);
+    console.error("Missing required environment variables:", missing.join(", "));
     return redirect(ERROR_URL);
   }
 
   const transporter = nodemailer.createTransport({
-    host: "smtp.zoho.com",
+    host: "smtp.zeptomail.com",
     port: 465,
     secure: true,
     auth: {
-      user: ZOHO_SMTP_USER,
-      pass: ZOHO_SMTP_PASS
+      user: ZEPTO_SMTP_USER,
+      pass: ZEPTO_SMTP_PASS
     }
   });
 
   try {
     await transporter.sendMail({
-      from: `SCHH Community Guide <${CONTACT_FROM}>`,
+      from: `SCHH Community Guide Website <${CONTACT_FROM}>`,
       to: CONTACT_TO,
       replyTo: email,
-      subject: subject,
-      text: message
+      subject: `Website contact from ${name}`,
+      text: `Name: ${name}\nEmail: ${email}\n\n${message}`
     });
 
     return redirect(THANKS_URL);
