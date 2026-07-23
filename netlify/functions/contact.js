@@ -9,7 +9,10 @@ function parseFormBody(body) {
     name: (params.get("name") || "").trim(),
     email: (params.get("email") || "").trim(),
     message: (params.get("message") || "").trim(),
-    company: (params.get("company") || "").trim() // honeypot field
+    // Honeypot field. Deliberately NOT named "company"/"organization" — browsers
+    // autofill those from a saved address profile, which silently discarded
+    // legitimate submissions.
+    honeypot: (params.get("schh_hp") || "").trim()
   };
 }
 
@@ -37,10 +40,11 @@ exports.handler = async function (event) {
     };
   }
 
-  const { name, email, message, company } = parseFormBody(event.body);
+  const { name, email, message, honeypot } = parseFormBody(event.body);
 
   // Honeypot: if filled, pretend success but do not send.
-  if (company) {
+  if (honeypot) {
+    console.warn("Honeypot triggered; discarding submission.");
     return redirect(THANKS_URL);
   }
 
