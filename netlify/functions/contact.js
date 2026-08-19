@@ -62,7 +62,9 @@ exports.handler = async function (event) {
   }
 
   const transporter = nodemailer.createTransport({
-    host: "smtp.zeptomail.com",
+    // Zoho Mail organization (custom domain) SMTP. Personal accounts use
+    // smtp.zoho.com; ZeptoMail would be smtp.zeptomail.com.
+    host: process.env.SMTP_HOST || "smtppro.zoho.com",
     port: 465,
     secure: true,
     auth: {
