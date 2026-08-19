@@ -52,10 +52,10 @@ exports.handler = async function (event) {
     return redirect(ERROR_URL);
   }
 
-  const { ZEPTO_SMTP_USER, ZEPTO_SMTP_PASS, CONTACT_TO, CONTACT_FROM } = process.env;
+  const { SMTP_USER, SMTP_PASS, CONTACT_TO, CONTACT_FROM } = process.env;
 
-  if (!ZEPTO_SMTP_USER || !ZEPTO_SMTP_PASS || !CONTACT_TO || !CONTACT_FROM) {
-    const missing = ["ZEPTO_SMTP_USER", "ZEPTO_SMTP_PASS", "CONTACT_TO", "CONTACT_FROM"]
+  if (!SMTP_USER || !SMTP_PASS || !CONTACT_TO || !CONTACT_FROM) {
+    const missing = ["SMTP_USER", "SMTP_PASS", "CONTACT_TO", "CONTACT_FROM"]
       .filter((name) => !process.env[name]);
     console.error("Missing required environment variables:", missing.join(", "));
     return redirect(ERROR_URL);
@@ -68,8 +68,8 @@ exports.handler = async function (event) {
     port: 465,
     secure: true,
     auth: {
-      user: ZEPTO_SMTP_USER,
-      pass: ZEPTO_SMTP_PASS
+      user: SMTP_USER,
+      pass: SMTP_PASS
     }
   });
 
